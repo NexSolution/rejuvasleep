@@ -1,7 +1,7 @@
 // RejuvaSleep shop admin: orders, tracking, products and shipping settings.
 // Only emails in the admins table can use it (checked by the database, not just this page).
 import { sb, esc, friendlyError } from "./supa.js";
-import { CATEGORIES, countryName, trackingLink } from "./shop.js?v=16";
+import { CATEGORIES, countryName, trackingLink } from "./shop.js?v=17";
 
 const CFG = window.REJUVA_CONFIG || {};
 const $ = id => document.getElementById(id);
@@ -17,7 +17,8 @@ const STATUS = [["paid", "To order", "New and paid. Order it from your supplier.
 const label = s => (STATUS.find(x => x[0] === s) || [s, s])[1];
 const CARRIERS = ["USPS", "UPS", "FedEx", "DHL", "Royal Mail", "Canada Post", "YunExpress", "4PX", "China Post", "Cainiao", "Other"];
 
-const A = { tab: "orders", filter: "paid", orders: [], products: [], suppliers: {}, settings: null, open: null, editing: null };
+const GOAL = 800, LAUNCH_START = "2026-12-31", PER_DAY = 26;
+const A = { tab: "stats", filter: "paid", orders: [], products: [], suppliers: {}, settings: null, open: null, editing: null };
 
 $("logout").onclick = async () => { await sb.auth.signOut(); location.replace("login.html?mode=login&next=admin"); };
 
@@ -46,12 +47,66 @@ async function loadAll() {
 function render() {
   const todo = A.orders.filter(o => o.status === "paid").length;
   view.innerHTML = `<div class="seg admin-tabs" role="tablist">
+      <button data-tab="stats" class="${A.tab === "stats" ? "on" : ""}">📈 Launch</button>
       <button data-tab="orders" class="${A.tab === "orders" ? "on" : ""}">📦 Orders${todo ? ` <span class="count">${todo}</span>` : ""}</button>
       <button data-tab="products" class="${A.tab === "products" ? "on" : ""}">🛍️ Products</button>
       <button data-tab="settings" class="${A.tab === "settings" ? "on" : ""}">⚙️ Shipping</button>
     </div><div id="pane"></div>`;
   view.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { A.tab = b.dataset.tab; A.open = null; A.editing = null; render(); });
-  ({ orders: renderOrders, products: A.editing ? renderProductForm : renderProducts, settings: renderSettings })[A.tab]();
+  ({ stats: renderStats, orders: renderOrders, products: A.editing ? renderProductForm : renderProducts, settings: renderSettings })[A.tab]();
+}
+
+// ── Launch stats ────────────────────────────────────
+const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "—";
+async function renderStats() {
+  const pane = $("pane");
+  pane.innerHTML = `<p class="loading">Loading launch numbers…</p>`;
+  const { data, error } = await sb.rpc("admin_launch_stats", { p_from: LAUNCH_START, p_tz: "America/Barbados" });
+  if (error || !data) { pane.innerHTML = `<div class="card"><p>${esc(error ? friendlyError(error) : "No numbers yet.")}</p></div>`; return; }
+  const days = data.daily || [], sum = k => days.reduce((a, d) => a + (d[k] || 0), 0);
+  const tot = { visitors: sum("visitors"), quiz: sum("quiz_done"), signups: sum("signups"), paid: sum("paid") };
+  const today = days[0] || { visitors: 0, quiz_done: 0, signups: 0, paid: 0 };
+  const left = Math.max(0, GOAL - tot.paid);
+  const daysLeft = Math.max(1, Math.round((new Date("2027-01-31T23:59:00-04:00") - Date.now()) / 864e5));
+  const need = Math.ceil(left / daysLeft);
+  const base = location.href.replace(/admin\.html.*$/, "");
+  pane.innerHTML = `
+    <div class="spread admin-head"><h2>January launch</h2><button class="btn btn-ghost btn-sm" id="refresh">↻ Refresh</button></div>
+    <div class="card goal-card">
+      <p class="label">Paid members since Dec 31</p>
+      <p class="goal-num"><b>${tot.paid}</b> / ${GOAL}</p>
+      <div class="goal-bar"><span style="width:${Math.min(100, tot.paid / GOAL * 100)}%"></span></div>
+      <p class="muted">${left ? `Need about <strong>${need} a day</strong> for the next ${daysLeft} days.` : "Goal reached! 🎉"} Today so far: <strong>${today.paid}</strong> (target ${PER_DAY}).</p>
+      <p class="fine">${data.active_members} active paying members right now · ${data.cancelled} cancelled since launch · ${data.shop_orders} shop orders (${money(data.shop_revenue_cents)})</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Where people drop off</h3>
+      <div class="kv"><span>Visited the site</span><b>${tot.visitors}</b></div>
+      <div class="kv"><span>Finished the quiz</span><b>${tot.quiz} <small class="muted">(${pct(tot.quiz, tot.visitors)})</small></b></div>
+      <div class="kv"><span>Created an account</span><b>${tot.signups} <small class="muted">(${pct(tot.signups, tot.quiz)} of quiz)</small></b></div>
+      <div class="kv total"><span>Paid</span><b>${tot.paid} <small class="muted">(${pct(tot.paid, tot.signups)} of accounts)</small></b></div>
+      <p class="fine">Targets: about 60% finish the quiz, 50% of them make an account, 1 in 7 accounts pay. The lowest percentage is the step to fix first.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Which link brings members</h3>
+      ${(data.sources || []).length ? `<div class="table-wrap"><table class="stats-table"><thead><tr><th>Link</th><th>Visits</th><th>Quiz</th><th>Accts</th><th>Paid</th></tr></thead><tbody>
+        ${data.sources.map(s => `<tr><td>${esc(s.src)}</td><td>${s.visitors}</td><td>${s.quiz_done}</td><td>${s.signups}</td><td><b>${s.paid}</b></td></tr>`).join("")}</tbody></table></div>`
+        : `<p class="muted">Nothing yet. Put a tracking link in your bio and posts (below) and this fills in.</p>`}
+      <p class="fine">Make a link for each video or place: add <span class="mono">?src=</span> and a short name. "direct" means no tracking link was used.</p>
+      <form onsubmit="return false"><label>Make a tracking link<input id="srcName" placeholder="e.g. tt-jan02-puffyeyes" maxlength="40"></label></form>
+      <p class="mono" id="srcOut" style="margin:8px 0">${esc(base)}?src=…</p>
+      <button class="btn btn-purple btn-sm" id="srcCopy" type="button">Copy link</button>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Day by day</h3>
+      <div class="table-wrap"><table class="stats-table"><thead><tr><th>Day</th><th>Visits</th><th>Quiz</th><th>Accts</th><th>Paid</th></tr></thead><tbody>
+      ${days.map(d => `<tr><td>${new Date(d.d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</td><td>${d.visitors}</td><td>${d.quiz_done}</td><td>${d.signups}</td><td><b>${d.paid}</b>${d.paid >= PER_DAY ? " ✅" : ""}</td></tr>`).join("")}
+      </tbody></table></div>
+    </div>`;
+  $("refresh").onclick = renderStats;
+  const link = () => base + "?src=" + ($("srcName").value.trim().toLowerCase().replace(/[^a-z0-9_.-]+/g, "-").replace(/^-|-$/g, "") || "…");
+  $("srcName").oninput = () => { $("srcOut").textContent = link(); };
+  $("srcCopy").onclick = async () => { const l = link(); if (l.endsWith("…")) return toast("Type a name for the link first"); try { await navigator.clipboard.writeText(l); toast("Link copied"); } catch (e) { prompt("Copy this link:", l); } };
 }
 
 // ── Orders ──────────────────────────────────────────

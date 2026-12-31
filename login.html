@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-track="signup_view">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Log in — RejuvaSleep</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=16">
-<link rel="stylesheet" href="css/app.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/app.css?v=17">
 </head>
 <body class="quiz-body">
   <div class="narrow">
@@ -43,7 +43,8 @@
     </div>
   </div>
 
-<script src="js/config.js?v=16"></script>
+<script src="js/config.js?v=17"></script>
+<script src="js/track.js?v=17"></script>
 <script type="module">
 import { sb, siteBase, readLocalQuiz, friendlyError } from "./js/supa.js";
 
@@ -110,7 +111,7 @@ $("form").onsubmit = async e => {
     if (mode === "signup") {
       const { data, error } = await sb.auth.signUp({
         email, password,
-        options: { data: { name: $("name").value.trim() }, emailRedirectTo: siteBase + "app.html" }
+        options: { data: { name: $("name").value.trim(), src: (window.rsSource && window.rsSource()) || "" }, emailRedirectTo: siteBase + "app.html" }
       });
       if (error) throw error;
       if (data.session) return location.replace("app.html");

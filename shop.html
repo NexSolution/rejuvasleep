@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-track="shop_view">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,8 +7,8 @@
 <meta name="description" content="Sleep masks, silk pillowcases, gua sha tools and sleep supplements hand-picked by RejuvaSleep. Shipping worldwide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=16">
-<link rel="stylesheet" href="css/app.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/app.css?v=17">
 </head>
 <body class="app-body">
   <header class="app-top">
@@ -27,10 +27,11 @@
   </footer>
   <div class="toast" id="toast" role="status"></div>
 
-<script src="js/config.js?v=16"></script>
+<script src="js/config.js?v=17"></script>
+<script src="js/track.js?v=17"></script>
 <script type="module">
 import { sb } from "./js/supa.js";
-import { createShop, cartCount } from "./js/shop.js?v=16";
+import { createShop, cartCount } from "./js/shop.js?v=17";
 
 const $ = id => document.getElementById(id);
 const view = $("view");

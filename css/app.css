@@ -468,3 +468,17 @@ html[data-text="xl"]{font-size:125%}
 .big-toggle{background:var(--pale);border-radius:14px;padding:14px;margin-top:20px !important}
 .admin-tabs button{white-space:nowrap;padding-left:8px;padding-right:8px}
 .admin-head .btn{flex:none;width:auto}
+/* launch stats */
+.goal-num{font:400 1.4rem 'Inter',sans-serif;color:var(--muted);margin:4px 0 10px}
+.goal-num b{font:800 2.6rem 'Inter',sans-serif;color:var(--navy)}
+.goal-bar{height:16px;border-radius:99px;background:var(--pale);overflow:hidden;margin-bottom:12px}
+.goal-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--gold));min-width:6px}
+.table-wrap{overflow-x:auto;margin:8px 0}
+.stats-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.stats-table th,.stats-table td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.stats-table th:first-child,.stats-table td:first-child{text-align:left}
+.stats-table th{color:var(--muted);font-weight:700;font-size:.82rem}
+.admin-tabs{overflow-x:auto;scrollbar-width:none}
+.admin-tabs button{font-size:.92rem;padding-left:6px;padding-right:6px}
+.stats-table th,.stats-table td{padding:9px 6px}
+@media (max-width:420px){.stats-table{font-size:.88rem}}

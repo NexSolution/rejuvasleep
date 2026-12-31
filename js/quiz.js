@@ -346,6 +346,7 @@
         <p style="color:var(--muted);margin-bottom:18px">${CHECKIN ? "Let's compare it with day 1 and plan what's next." : "Your plan and daily routine now use your new answers."}</p>
         <a class="btn btn-gold" style="width:100%" href="${CHECKIN ? "app.html#checkin" : "app.html"}" id="payBtn">${CHECKIN ? "See my progress" : "Back to my plan"}</a></div>`;
     }
+    if (!CHECKIN && !RETAKE && window.rsTrack) window.rsTrack("quiz_done");
     if (ONBOARD) saveToAccount(r.score);
   }
 
