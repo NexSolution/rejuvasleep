@@ -89,6 +89,15 @@ $("forgot").onclick = () => setMode(mode === "forgot" ? "login" : "forgot");
 const quiz = readLocalQuiz();
 if (quiz && quiz.answers && quiz.answers.name) $("name").value = quiz.answers.name;
 
+// Quiz answers from this browser (last 24 hours) go with the new account,
+// so nobody has to retake the quiz after confirming their email.
+function signupData() {
+  const d = { name: $("name").value.trim(), src: (window.rsSource && window.rsSource()) || "" };
+  const q = readLocalQuiz();
+  if (q && q.answers && typeof q.score === "number" && Date.now() - (q.at || 0) < 864e5) { d.quiz = q.answers; d.quiz_score = Math.round(q.score); }
+  return d;
+}
+
 // Already logged in? Go straight to the app.
 const { data: { session } } = await sb.auth.getSession();
 if (session && !params.get("reset")) location.replace(home);
@@ -111,7 +120,7 @@ $("form").onsubmit = async e => {
     if (mode === "signup") {
       const { data, error } = await sb.auth.signUp({
         email, password,
-        options: { data: { name: $("name").value.trim(), src: (window.rsSource && window.rsSource()) || "" }, emailRedirectTo: siteBase + "app.html" }
+        options: { data: signupData(), emailRedirectTo: siteBase + "app.html" }
       });
       if (error) throw error;
       if (data.session) return location.replace("app.html");

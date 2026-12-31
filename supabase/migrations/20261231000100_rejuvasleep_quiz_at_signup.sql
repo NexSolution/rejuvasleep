@@ -1,0 +1,2 @@
+-- handle_new_user also copies quiz answers given before sign-up (raw_user_meta_data.quiz / quiz_score) into the profile,
+-- so new customers don't retake the quiz after confirming their email. Applied live as rejuvasleep_quiz_at_signup.
