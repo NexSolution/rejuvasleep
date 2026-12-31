@@ -487,3 +487,7 @@ html[data-text="xl"]{font-size:125%}
 .day-focus .df-k{font-size:.82rem;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.04em;margin:0}
 .day-focus h4{font-size:1.25rem;margin:4px 0 4px;color:var(--navy)}
 .day-focus p{margin:0;line-height:1.5}
+/* ritual photos */
+.r-thumb{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;margin-bottom:10px;background:#c98d6f}
+.ritual-photo{display:block;width:100%;max-width:340px;margin:14px auto 4px;border-radius:18px;box-shadow:0 10px 24px rgba(45,27,105,.15)}
+.step-img.contain{object-fit:contain;background:#c98d6f}

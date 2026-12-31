@@ -1,5 +1,5 @@
 import { sb, esc, friendlyError } from "./supa.js";
-import { createShop, cartCount } from "./shop.js?v=18";
+import { createShop, cartCount } from "./shop.js?v=19";
 
 const CFG = window.REJUVA_CONFIG || {};
 const $ = id => document.getElementById(id);
@@ -1115,6 +1115,10 @@ function scheduleBrowserReminder() {
 }
 
 // ── RITUALS & LEARN ──────────────────────────────────
+// Photos for rituals (used on the ritual card, its page and as the default picture in the guided player)
+const RITUAL_IMG = { "gua-sha": "assets/gua-sha-tool.jpg" };
+const RITUAL_IMG_ALT = { "gua-sha": "A green jade heart-shaped gua sha stone held in one hand" };
+
 function readerView(item) {
   const isRitual = item.kind === "ritual";
   const done = S.rituals.some(r => r.log_date === today() && r.ritual === item.slug);
@@ -1122,6 +1126,7 @@ function readerView(item) {
   return `<div class="reader"><button class="back-link" id="back">← Back</button>
     <div class="card"><p class="label">${isRitual ? `${item.minutes || ""} min · ${esc(item.time_of_day || "anytime")}` : item.kind === "video" ? "Video" : `${item.minutes || 3} min read`}</p>
     <h2>${esc(item.title)}</h2><p class="muted">${esc(item.summary)}</p>
+    ${RITUAL_IMG[item.slug] ? `<img class="ritual-photo" src="${RITUAL_IMG[item.slug]}" alt="${esc(RITUAL_IMG_ALT[item.slug] || item.title)}">` : ""}
     ${yt ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="${esc(item.title)}" allowfullscreen loading="lazy"></iframe></div>` : ""}
     ${isRitual && Array.isArray(item.steps) && item.steps.length ? `<button class="btn btn-gold full big-btn" id="playBtn" style="margin:18px 0 6px">▶ Start guided routine <small>(${item.steps.length} steps)</small></button>` : ""}
     <div class="body">${item.body || ""}</div>
@@ -1169,6 +1174,7 @@ function renderRituals() {
   const doneToday = new Set(S.rituals.filter(r => r.log_date === today()).map(r => r.ritual));
   const weekCount = S.rituals.filter(r => r.log_date >= daysAgo(6)).length;
   const card = i => `<button class="card r-card ${doneToday.has(i.slug) ? "done" : ""}" data-open="${esc(i.slug)}">
+      ${RITUAL_IMG[i.slug] ? `<img class="r-thumb" src="${RITUAL_IMG[i.slug]}" alt="" loading="lazy">` : ""}
       ${i.slug === rit.morning || i.slug === rit.evening ? '<span class="pill" style="margin-bottom:8px">In your plan</span>' : ""}
       <h4>${esc(i.title)}</h4><p class="muted" style="font-size:.9rem">${esc(i.summary)}</p>
       <p class="meta">${i.minutes || ""} min · ${esc(i.time_of_day || "anytime")}${doneToday.has(i.slug) ? " · ✓ done today" : ""}${(i.targets || []).some(t => concerns.includes(t)) ? " · matches your skin" : ""}</p></button>`;
@@ -1630,7 +1636,8 @@ function renderPlayer(item) {
   const steps = item.steps, st = steps[P.i], n = steps.length;
   const total = st.reps ? st.reps * st.beat : st.seconds;
   P.beat = 0; P.left = total; P.paused = false;
-  const img = st.image ? `<img src="${esc(st.image)}" alt="${esc(st.title)}" class="step-img">` : `<div class="step-img ph"><span>${item.slug === "gua-sha" ? "🪨" : item.slug === "ice-dip" ? "🧊" : item.slug === "cucumber-eyes" ? "🥒" : "💆🏾‍♀️"}</span></div>`;
+  const img = st.image ? `<img src="${esc(st.image)}" alt="${esc(st.title)}" class="step-img">`
+    : RITUAL_IMG[item.slug] ? `<img src="${RITUAL_IMG[item.slug]}" alt="${esc(RITUAL_IMG_ALT[item.slug] || item.title)}" class="step-img contain">` : `<div class="step-img ph"><span>${item.slug === "gua-sha" ? "🪨" : item.slug === "ice-dip" ? "🧊" : item.slug === "cucumber-eyes" ? "🥒" : "💆🏾‍♀️"}</span></div>`;
   view.innerHTML = `<div class="reader player">
     <div class="spread"><button class="back-link" id="pBack">← Exit</button>
       <button class="link-btn" id="pSound" aria-pressed="${P.sound}">${P.sound ? "🔔 Sound on" : "🔕 Sound off"}</button></div>
