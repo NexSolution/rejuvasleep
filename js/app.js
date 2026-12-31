@@ -1,5 +1,5 @@
 import { sb, esc, friendlyError } from "./supa.js";
-import { createShop, cartCount } from "./shop.js?v=21";
+import { createShop, cartCount } from "./shop.js?v=22";
 
 const CFG = window.REJUVA_CONFIG || {};
 const $ = id => document.getElementById(id);

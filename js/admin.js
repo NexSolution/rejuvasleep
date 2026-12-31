@@ -1,7 +1,7 @@
 // RejuvaSleep shop admin: orders, tracking, products and shipping settings.
 // Only emails in the admins table can use it (checked by the database, not just this page).
 import { sb, esc, friendlyError } from "./supa.js";
-import { CATEGORIES, countryName, trackingLink } from "./shop.js?v=21";
+import { CATEGORIES, countryName, trackingLink } from "./shop.js?v=22";
 
 const CFG = window.REJUVA_CONFIG || {};
 const $ = id => document.getElementById(id);

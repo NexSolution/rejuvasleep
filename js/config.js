@@ -18,7 +18,7 @@ window.REJUVA_CONFIG = {
   supportEmail: "rejuvasleep.help@gmail.com",
 
   // Ads tracking (public IDs). Leave "" to switch one off.
-  metaPixelId: "4195905500712261",
+  metaPixelId: "2164571524154948",
   tiktokPixelId: "",  // the email customers can contact for help
 
   // Supabase (public values — safe to be in website code)
