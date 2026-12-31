@@ -1,5 +1,5 @@
 import { sb, esc, friendlyError } from "./supa.js";
-import { createShop, cartCount } from "./shop.js?v=19";
+import { createShop, cartCount } from "./shop.js?v=20";
 
 const CFG = window.REJUVA_CONFIG || {};
 const $ = id => document.getElementById(id);
@@ -1116,8 +1116,18 @@ function scheduleBrowserReminder() {
 
 // ── RITUALS & LEARN ──────────────────────────────────
 // Photos for rituals (used on the ritual card, its page and as the default picture in the guided player)
-const RITUAL_IMG = { "gua-sha": "assets/gua-sha-tool.jpg" };
-const RITUAL_IMG_ALT = { "gua-sha": "A green jade heart-shaped gua sha stone held in one hand" };
+const RITUAL_IMG = {
+  "gua-sha": "assets/gua-sha-tool.jpg", "ice-dip": "assets/ritual-ice-dip.jpg", "cucumber-eyes": "assets/ritual-cucumber.jpg",
+  "face-massage": "assets/ritual-face-massage.jpg", "hydration": "assets/ritual-hydration.jpg", "skin-friendly-sleep": "assets/ritual-sleep-setup.jpg"
+};
+const RITUAL_IMG_ALT = {
+  "gua-sha": "A green jade heart-shaped gua sha stone held in one hand",
+  "ice-dip": "A woman dipping her face into a bowl of ice water",
+  "cucumber-eyes": "A smiling woman holding cucumber slices over her eyes",
+  "face-massage": "A woman gently massaging her cheeks with her fingertips",
+  "hydration": "A woman drinking a bottle of water by the sea",
+  "skin-friendly-sleep": "A teal silk sleep set: bonnet, eye mask, pillowcase and scrunchie"
+};
 
 function readerView(item) {
   const isRitual = item.kind === "ritual";
