@@ -7,8 +7,8 @@
 <meta name="description" content="Sleep masks, silk pillowcases, gua sha tools and sleep supplements hand-picked by RejuvaSleep. Shipping worldwide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20">
-<link rel="stylesheet" href="css/app.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/app.css?v=21">
 </head>
 <body class="app-body">
   <header class="app-top">
@@ -23,15 +23,16 @@
   <main class="app-main"><div class="wrap" id="view"><p class="loading">Loading the shop…</p></div></main>
   <footer style="background:none;color:var(--muted)">
     <div class="wrap">RejuvaSleep products are for general wellness, not medical treatment. Read labels before use.<br>
-    Questions? <a href="mailto:rejuvasleep.help@gmail.com" style="color:var(--purple)">rejuvasleep.help@gmail.com</a> · <a href="./" style="color:var(--purple)">Take the free Sleep Aging Quiz</a></div>
+    Questions? <a href="mailto:rejuvasleep.help@gmail.com" style="color:var(--purple)">rejuvasleep.help@gmail.com</a> · <a href="./" style="color:var(--purple)">Take the free Sleep Aging Quiz</a> · <a href="privacy.html" style="color:var(--purple)">Privacy</a></div>
   </footer>
   <div class="toast" id="toast" role="status"></div>
 
-<script src="js/config.js?v=20"></script>
-<script src="js/track.js?v=20"></script>
+<script src="js/config.js?v=21"></script>
+<script src="js/pixel.js?v=21"></script>
+<script src="js/track.js?v=21"></script>
 <script type="module">
 import { sb } from "./js/supa.js";
-import { createShop, cartCount } from "./js/shop.js?v=20";
+import { createShop, cartCount } from "./js/shop.js?v=21";
 
 const $ = id => document.getElementById(id);
 const view = $("view");

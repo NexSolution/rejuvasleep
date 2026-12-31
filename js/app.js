@@ -1,5 +1,5 @@
 import { sb, esc, friendlyError } from "./supa.js";
-import { createShop, cartCount } from "./shop.js?v=20";
+import { createShop, cartCount } from "./shop.js?v=21";
 
 const CFG = window.REJUVA_CONFIG || {};
 const $ = id => document.getElementById(id);
@@ -542,12 +542,13 @@ async function mountPayPal() {
   try {
     await paypal.Buttons({
       style: { layout: "vertical", color: "gold", shape: "pill", label: "subscribe" },
-      createSubscription: (data, actions) => actions.subscription.create({
+      createSubscription: (data, actions) => { if (window.rsPixel) window.rsPixel("InitiateCheckout", { value: 9.99, currency: "USD", content_name: "RejuvaSleep membership" }); return actions.subscription.create({
         plan_id: CFG.paypalPlanId,
         custom_id: S.user.email.slice(0, 127),   // tells our webhook which account to unlock
         application_context: { shipping_preference: "NO_SHIPPING", brand_name: "RejuvaSleep", user_action: "SUBSCRIBE_NOW" }
-      }),
-      onApprove: () => {
+      }); },
+      onApprove: data => {
+        if (window.rsPixel) window.rsPixel("Subscribe", { value: 9.99, currency: "USD", predicted_ltv: 49.96, content_name: "RejuvaSleep membership" }, data && data.subscriptionID);
         msg("Subscription started! Unlocking your plan…", true);
         startPolling(3000, 60);
         checkMembership(false);

@@ -6,8 +6,8 @@
 <title>Log in — RejuvaSleep</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20">
-<link rel="stylesheet" href="css/app.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/app.css?v=21">
 </head>
 <body class="quiz-body">
   <div class="narrow">
@@ -43,8 +43,9 @@
     </div>
   </div>
 
-<script src="js/config.js?v=20"></script>
-<script src="js/track.js?v=20"></script>
+<script src="js/config.js?v=21"></script>
+<script src="js/pixel.js?v=21"></script>
+<script src="js/track.js?v=21"></script>
 <script type="module">
 import { sb, siteBase, readLocalQuiz, friendlyError } from "./js/supa.js";
 
@@ -123,6 +124,7 @@ $("form").onsubmit = async e => {
         options: { data: signupData(), emailRedirectTo: siteBase + "app.html" }
       });
       if (error) throw error;
+      if (window.rsPixel) window.rsPixel("CompleteRegistration", { content_name: "RejuvaSleep account" });
       if (data.session) return location.replace("app.html");
       $("form").hidden = true;
       msg("");

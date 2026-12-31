@@ -99,6 +99,7 @@ export function createShop({ view, navigate, toast, getUser }) {
     setCart(c);
     const p = bySlug(slug);
     toast(`${p ? p.name : "Item"} added to your cart`);
+    if (p && window.rsPixel) window.rsPixel("AddToCart", { value: p.price_cents / 100 * qty, currency: "USD", content_ids: [p.slug], content_type: "product" });
   }
 
   const header = (title, back) => `${back !== null ? `<button class="back-link" data-nav="${back}">← Back</button>` : ""}${title ? `<h2>${title}</h2>` : ""}`;
@@ -328,6 +329,7 @@ export function createShop({ view, navigate, toast, getUser }) {
       const err = validate();
       if (err) { msg(err); return; }
       msg(""); saveDraft(); lock(true);
+      if (window.rsPixel) window.rsPixel("InitiateCheckout", { value: totals(lines).total / 100, currency: "USD", num_items: lines.reduce((a, l) => a + l.qty, 0) });
       $$("toPay").hidden = true; $$("payBox").hidden = false;
       let paypal;
       try { paypal = await loadPayPal(); }
@@ -350,6 +352,7 @@ export function createShop({ view, navigate, toast, getUser }) {
             const r = await invoke({ action: "capture", paypal_order_id: data.orderID });
             if (r.retry) { msg(r.error); return actions.restart(); }
             rememberOrder(r);
+            if (window.rsPixel) window.rsPixel("Purchase", { value: totals(lines).total / 100, currency: "USD", content_type: "product", content_ids: lines.map(l => l.slug) }, "order-" + r.order_id);
             setCart([]);
             navigate(`order/${r.order_id}/${r.token}`, { fresh: true });
           } catch (e) { msg(e.message); }

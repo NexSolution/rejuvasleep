@@ -15,7 +15,11 @@ window.REJUVA_CONFIG = {
   comparePrice: "$19.99",   // crossed out next to it
   priceNote: "First month, then $19.99/month · cancel anytime",
 
-  supportEmail: "rejuvasleep.help@gmail.com",  // the email customers can contact for help
+  supportEmail: "rejuvasleep.help@gmail.com",
+
+  // Ads tracking (public IDs). Leave "" to switch one off.
+  metaPixelId: "4195905500712261",
+  tiktokPixelId: "",  // the email customers can contact for help
 
   // Supabase (public values — safe to be in website code)
   supabaseUrl: "https://ufgsbldkedtguscfdkvg.supabase.co",

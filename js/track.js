@@ -18,9 +18,11 @@
 
   window.rsSource = function () { return get("rejuva_src") || ""; };
   var sent = {};
+  var PIXEL = { quiz_done: "Lead" };
   window.rsTrack = function (event) {
     if (!CFG.supabaseUrl || sent[event]) return;
     sent[event] = 1;
+    if (PIXEL[event] && window.rsPixel) window.rsPixel(PIXEL[event], { content_name: "Sleep Aging Quiz" });
     try {
       fetch(CFG.supabaseUrl + "/rest/v1/funnel_events", {
         method: "POST", keepalive: true,
