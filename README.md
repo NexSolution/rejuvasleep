@@ -46,3 +46,10 @@ Table Editor → `library` → Insert row: `slug` (e.g. `gua-sha-video`), `kind`
 - Products have `blocked_countries` (ISO codes). The melatonin draft blocks countries where it is prescription-only or restricted — check with your supplier before changing it.
 - The PayPal webhook marks shop orders paid (backup), refunded or denied, and never turns a shop payment into a membership.
 - Add the webhook events `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.REFUNDED`, `PAYMENT.CAPTURE.REVERSED` and `PAYMENT.CAPTURE.DENIED` in PayPal.
+
+## The 21 days
+
+- `DAYS` in `js/app.js` holds a different routine for each of the 21 days: a theme, a one-line why, and 4 tasks (Morning / Daytime / Evening / Night) that link to rituals, Learn articles or app tabs.
+- Three anchors show every day on purpose: wake-up time, logging last night's sleep, lights out.
+- Week 1 resets the body clock, week 2 deepens sleep, week 3 focuses on skin and locking the habits in. Later rounds repeat the 21 days with a weekly maintenance focus.
+- Ticks are stored per day as `d<day>-<n>` in `routine_checks` (anchors keep `wake`, `log`, `lights`).

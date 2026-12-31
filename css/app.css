@@ -482,3 +482,8 @@ html[data-text="xl"]{font-size:125%}
 .admin-tabs button{font-size:.92rem;padding-left:6px;padding-right:6px}
 .stats-table th,.stats-table td{padding:9px 6px}
 @media (max-width:420px){.stats-table{font-size:.88rem}}
+/* the day's theme in the routine card */
+.day-focus{background:linear-gradient(135deg,#f3efff,#fff4e8);border-radius:16px;padding:14px 16px;margin:12px 0 6px}
+.day-focus .df-k{font-size:.82rem;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.04em;margin:0}
+.day-focus h4{font-size:1.25rem;margin:4px 0 4px;color:var(--navy)}
+.day-focus p{margin:0;line-height:1.5}

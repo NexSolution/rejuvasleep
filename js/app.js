@@ -1,5 +1,5 @@
 import { sb, esc, friendlyError } from "./supa.js";
-import { createShop, cartCount } from "./shop.js?v=17";
+import { createShop, cartCount } from "./shop.js?v=18";
 
 const CFG = window.REJUVA_CONFIG || {};
 const $ = id => document.getElementById(id);
@@ -129,6 +129,122 @@ const todaysStep = day => {
   if (r === 1) return { label: "21-day reset · today's step", text: RESET[d - 1] };
   return { label: `Round ${r} · day ${d}`, text: d % 7 === 1 ? MAINTAIN[Math.floor((day - 22) / 7) % MAINTAIN.length] : RESET[d - 1] };
 };
+
+// ── The 21 days: a different routine every day ─────────
+// Each day has a theme and 4–5 tasks of its own (about 20–25 minutes in total).
+// Three anchors stay every day on purpose: wake time, logging sleep and lights out — they are what reset sleep.
+// s: M = Morning, D = Daytime, E = Evening, N = Night.  a: r:am / r:pm / r:<ritual> plays a ritual, l:<slug> opens a Learn article,
+// tab:<name> opens a tab.  {wake} {bed} {winddown} {screensOff} {dinner} {water} fill in from their own schedule.
+const DAYS = [
+  // Week 1 · Reset your body clock
+  { t: "Set your body clock", why: "Your body clock sets itself by light and by when you get up. Today you lock in the times you'll keep for 21 days.", items: [
+    { s: "M", t: "10 minutes of daylight within an hour of waking", sub: "Outside or by a bright window, no sunglasses" },
+    { s: "D", t: "Last caffeine by noon", sub: "Coffee, tea, soda and energy drinks" },
+    { s: "E", t: "Check your bedtime and wake time in Settings", sub: "Pick times you can keep every day, weekends too", a: "tab:settings" },
+    { s: "N", t: "Phone charges outside the bedroom tonight", sub: "Use a cheap alarm clock if you need one" } ] },
+  { t: "Morning de-puff", why: "Fluid settles in your face overnight. Water, cold and movement in the first hour clear it fast.", items: [
+    { s: "M", t: "A full glass of water before coffee or tea", sub: "Keep it by the bed tonight so it's ready" },
+    { s: "M", t: "{am}", sub: "Your guided face ritual", a: "r:am" },
+    { s: "D", t: "20-minute walk, outside if you can", sub: "Daylight and movement both help you sleep tonight" },
+    { s: "N", t: "Dim the lights at {screensOff}", sub: "Lamps instead of ceiling lights" } ] },
+  { t: "Cut the late caffeine", why: "Caffeine lasts for hours. Moving your last cup earlier is one of the fastest ways to fall asleep sooner.", items: [
+    { s: "M", t: "Eat breakfast in daylight", sub: "By a window or on the step" },
+    { s: "D", t: "Swap your afternoon drink for herbal tea or coconut water", sub: "Hydrates without the late buzz" },
+    { s: "E", t: "Finish dinner by {dinner}", sub: "About 3 hours before bed" },
+    { s: "N", t: "4 rounds of 4-7-8 breathing in bed", sub: "In for 4, hold for 7, out slowly for 8" } ] },
+  { t: "Cool, dark, quiet room", why: "Your body needs to cool down and be in the dark to sleep deeply. Small changes to the room make a big difference.", items: [
+    { s: "M", t: "Open the curtains as soon as you wake", sub: "Light tells your body the day has started" },
+    { s: "D", t: "5-minute stretch break", sub: "Neck, shoulders, back" },
+    { s: "E", t: "Set up your bedroom: dark, cool, quiet", sub: "Cover glowing lights, fan on, curtains closed", a: "l:prac-bedroom" },
+    { s: "N", t: "Room around 65–67°F (18–19°C) tonight", sub: "Light layers you can kick off" } ] },
+  { t: "The 30-minute wind-down", why: "Doing the same calm steps every night teaches your brain that sleep is coming.", items: [
+    { s: "M", t: "Ice-water face dip", sub: "10 seconds, 3 times, then pat dry", a: "r:ice-dip" },
+    { s: "D", t: "Half your water goal by 2pm", sub: "So you're not drinking a lot at night" },
+    { s: "N", t: "Start your wind-down at {winddown}", sub: "Phone away, skincare, warm caffeine-free drink", a: "l:wind-down" },
+    { s: "N", t: "Write tomorrow's top 3 tasks", sub: "Paper, not your phone" } ] },
+  { t: "Weekend-proof your sleep", why: "Sleeping in on days off is like jet lag every week. Keep your times and plan something nice for the morning.", items: [
+    { s: "M", t: "Plan one thing you look forward to after waking", sub: "A favourite breakfast, a walk, a call" },
+    { s: "D", t: "30 minutes outdoors", sub: "Walk, beach, garden, errands on foot" },
+    { s: "E", t: "No alcohol in the 3 hours before bed", sub: "It breaks up sleep in the second half of the night", a: "l:prac-evening-food" },
+    { s: "N", t: "Fresh pillowcase tonight", sub: "Silk or satin if you have one" } ] },
+  { t: "Week 1 check-in", why: "Notice what's already changed. Small wins keep you going.", items: [
+    { s: "M", t: "Take a photo by the window, no makeup", sub: "Same spot and time on day 14 and day 21" },
+    { s: "D", t: "Look at your sleep chart on Track", sub: "What's better than day 1?", a: "tab:track" },
+    { s: "E", t: "{pm}", sub: "Your guided evening ritual", a: "r:pm" },
+    { s: "N", t: "Name one win from this week", sub: "Say it out loud or write it down" } ] },
+  // Week 2 · Deeper, calmer sleep
+  { t: "Phone-free bedroom", why: "Phones keep your brain alert and push sleep later. This week the bedroom is for sleep.", items: [
+    { s: "M", t: "No scrolling for the first 15 minutes after waking", sub: "Water, light, stretch first" },
+    { s: "D", t: "Turn on your phone's bedtime or downtime mode from {screensOff}", sub: "Settings → Focus or Digital Wellbeing" },
+    { s: "E", t: "Phone charging in another room", sub: "Tell people to call if it's urgent" },
+    { s: "N", t: "10 minutes of a paper book or journal", sub: "Instead of your phone in bed" } ] },
+  { t: "Breathe to sleep", why: "Slow breathing calms your heart and mind. A warm shower then helps your body cool down for sleep.", items: [
+    { s: "M", t: "2 minutes of slow breathing after waking", sub: "In for 4, out for 6" },
+    { s: "D", t: "5-minute walk after lunch", sub: "Helps beat the afternoon slump without caffeine" },
+    { s: "N", t: "Warm shower or bath 60–90 minutes before bed", sub: "Your body cools down afterwards, which helps sleep" },
+    { s: "N", t: "3 minutes legs up the wall before bed", sub: "Lie on your back, legs resting up the wall, slow breaths" } ] },
+  { t: "The best position for your face", why: "How you lie for 7 hours shows on your face. Today you set up your pillow and position.", items: [
+    { s: "M", t: "Do the pillow fold test", sub: "If it stays folded, it's time for a new one", a: "l:pos-pillow-check" },
+    { s: "D", t: "Read: the best sleeping position for your skin", sub: "4-minute read", a: "l:pos-best-for-skin" },
+    { s: "E", t: "Coconut water or a big glass of water before 7pm", sub: "Then small sips only" },
+    { s: "N", t: "Start the night on your back", sub: "Pillow under your knees, one on each side" } ] },
+  { t: "Eat for better sleep", why: "What you eat in the evening shows up in your sleep and on your face the next morning.", items: [
+    { s: "M", t: "Breakfast with some protein within an hour of waking", sub: "Eggs, yogurt, peanut butter, fish" },
+    { s: "D", t: "Fruit or nuts for your afternoon snack", sub: "Instead of something sugary" },
+    { s: "E", t: "Lighter, low-salt dinner by {dinner}", sub: "Salty dinners mean puffier eyes", a: "l:prac-evening-food" },
+    { s: "E", t: "Last big drink 2 hours before bed", sub: "So you're not up for the bathroom" } ] },
+  { t: "Body scan night", why: "When your body is tired but your mind is busy, a slow body scan gives your mind something calm to follow.", items: [
+    { s: "M", t: "Cucumber and cold-spoon eye reset", sub: "Great for dark circles and puffy eyes", a: "r:cucumber-eyes" },
+    { s: "D", t: "20 minutes of movement you enjoy", sub: "Dance, walk, swim, stretch" },
+    { s: "N", t: "Warm caffeine-free tea with the lights dimmed", sub: "Chamomile, peppermint or ginger" },
+    { s: "N", t: "5-minute body scan in bed", sub: "Feet to face, relax each part", a: "l:prac-body-scan" } ] },
+  { t: "Park your worries", why: "Bedtime is often the first quiet moment of the day, so worries show up. Give them their own time earlier.", items: [
+    { s: "M", t: "15-minute daylight walk", sub: "Morning light helps you feel sleepy on time tonight" },
+    { s: "D", t: "10 minutes of worry time in the early evening", sub: "Write each worry and one next step", a: "l:prac-worry" },
+    { s: "E", t: "5-minute bedroom tidy", sub: "A calm room makes a calm mind" },
+    { s: "N", t: "Turn the clock away from you", sub: "Clock-watching wakes you up more" } ] },
+  { t: "Halfway check-in", why: "You're halfway. Compare your photos and choose what to focus on for the last week.", items: [
+    { s: "M", t: "Photo in the same spot as day 7", sub: "Look at your eyes and skin tone" },
+    { s: "D", t: "Check your progress on Track", sub: "Sleep hours and how you feel", a: "tab:track" },
+    { s: "E", t: "10-minute hydrating face mask", sub: "Or a thick layer of moisturiser while you relax" },
+    { s: "N", t: "Pick one habit to double down on in week 3", sub: "The one that made the biggest difference" } ] },
+  // Week 3 · Skin and glow, then lock it in
+  { t: "Hydration glow", why: "Well-hydrated, well-rested skin looks plumper and brighter. Today is about water, timed so it doesn't wake you at night.", items: [
+    { s: "M", t: "2 glasses of water before noon", sub: "One as soon as you wake" },
+    { s: "D", t: "Water and coconut-water routine", sub: "Your guided hydration plan", a: "r:hydration" },
+    { s: "E", t: "Hit {water} glasses, last big one by 7pm", sub: "Then small sips only" },
+    { s: "N", t: "Moisturise about an hour before bed", sub: "So it soaks in, not onto your pillow" } ] },
+  { t: "Lymphatic face massage", why: "Gentle massage helps move fluid out of your face, so you look less puffy and more awake.", items: [
+    { s: "M", t: "Morning lymphatic face massage", sub: "3 minutes, very light pressure", a: "r:face-massage" },
+    { s: "D", t: "2 minutes of neck and shoulder rolls", sub: "Tension in your neck shows in your face" },
+    { s: "N", t: "Remove makeup and cleanse by {winddown}", sub: "Never sleep in makeup" },
+    { s: "N", t: "Raise your head slightly tonight", sub: "A wedge or bed risers, not stacked pillows", a: "l:pos-raise-head" } ] },
+  { t: "Daylight and sun care", why: "You still need morning light for your body clock, while protecting your skin from too much sun.", items: [
+    { s: "M", t: "Sunscreen before you go outside", sub: "Face, neck and hands" },
+    { s: "D", t: "10 minutes of daylight, in the shade if it's strong", sub: "Your body clock still needs it" },
+    { s: "E", t: "Fresh pillowcase", sub: "Less oil and bacteria against your skin" },
+    { s: "N", t: "Back-sleeping practice", sub: "Even half the night on your back helps" } ] },
+  { t: "Cool and colourful", why: "Cold calms puffiness, and colourful fruit and vegetables feed your skin.", items: [
+    { s: "M", t: "Cold-spoon press under your eyes", sub: "Chill 2 spoons in the fridge overnight, 1 minute each side" },
+    { s: "D", t: "Eat 2 colourful fruits or vegetables", sub: "Berries, mango, carrots, peppers, greens" },
+    { s: "N", t: "Screens off at {screensOff}", sub: "Lights low, phone in another room" },
+    { s: "N", t: "Squeeze and release, feet to face", sub: "Tense each muscle for 5 seconds, then let it go" } ] },
+  { t: "Gua sha night", why: "A full gua sha session relaxes tight muscles and helps your face look smoother and less puffy.", items: [
+    { s: "M", t: "10 minutes of daylight", sub: "Keep your body clock steady" },
+    { s: "D", t: "20-minute walk", sub: "Moving in the day means deeper sleep at night" },
+    { s: "N", t: "Full evening gua sha", sub: "5 minutes, guided stroke by stroke", a: "r:gua-sha" },
+    { s: "N", t: "Lights out 15 minutes early tonight", sub: "A little extra repair time" } ] },
+  { t: "Lock it in", why: "The habits only work if they stay. Today you make them part of normal life after the 21 days.", items: [
+    { s: "M", t: "Plan next week's bedtime and wake time", sub: "Put them in your calendar" },
+    { s: "D", t: "Keep your phone's bedtime mode on for good", sub: "So the wind-down happens without thinking" },
+    { s: "N", t: "Your full 30-minute wind-down from {winddown}", sub: "Every step, nothing rushed" },
+    { s: "N", t: "Write the 3 habits you'll keep", sub: "Stick it somewhere you'll see it" } ] },
+  { t: "Results day", why: "Day 21. See how far you've come, then choose what happens next.", items: [
+    { s: "M", t: "Photo in the same spot as day 1, 7 and 14", sub: "Same light, no filter. Compare them side by side" },
+    { s: "D", t: "Retake the quiz and see your new score", sub: "Lower is better", a: "tab:checkin" },
+    { s: "E", t: "Your favourite ritual", sub: "The one you enjoyed most", a: "r:pm" },
+    { s: "N", t: "Early night to celebrate", sub: "Lights out 15 minutes early" } ] }
+];
 
 const SKIN_RITUAL = { puffy: "ice-dip", dark: "cucumber-eyes", dull: "face-massage", lines: "gua-sha", breakouts: "skin-friendly-sleep", none: "face-massage" };
 function myRituals() {
@@ -469,42 +585,52 @@ const ROUND_FOCUS = {
 
 // Parts of the day follow their own wake and bed times
 function daySections() {
-  const sc = schedule(), w = toMin(sc.wake), bd = toMin(sc.bed);
-  const night = bd - 330 > w + 360 ? bd - 330 : w + 600;   // ~5.5 hours before bed
-  const t = m => nice(fromMin(m));
+  const sc = schedule(), w = toMin(sc.wake);
+  let bd = toMin(sc.bed); if (bd <= w) bd += 1440;          // bedtime after midnight
+  const night = bd - 90, evening = Math.max(w + 300, bd - 270);   // night = last 90 min, evening = the 3 hours before that
+  const t = m => nice(fromMin(((m % 1440) + 1440) % 1440));
   return [
-    { id: "Today's step", ic: "⭐", range: "" },
     { id: "Morning", ic: "☀️", range: `${t(w)} – ${t(w + 180)}` },
-    { id: "Daytime", ic: "🌤️", range: `${t(w + 180)} – ${t(w + 360)}` },
-    { id: "Evening", ic: "🌇", range: `${t(w + 360)} – ${t(night)}` },
+    { id: "Daytime", ic: "🌤️", range: `${t(w + 180)} – ${t(evening)}` },
+    { id: "Evening", ic: "🌇", range: `${t(evening)} – ${t(night)}` },
     { id: "Night", ic: "🌙", range: `${t(night)} – ${t(bd)}` }
   ];
 }
 
+// Which of the 21 days a date is (later rounds repeat the 21 days)
+const dayOf = date => { const info = planInfo(date); return { info, n: info.day >= 1 ? roundDay(info.day) : 1 }; };
+const SECTION = { M: "Morning", D: "Daytime", E: "Evening", N: "Night" };
+
 function routineFor(date) {
-  const sc = schedule(), rit = myRituals(), info = planInfo(date);
-  const water = (S.water.find(r => r.log_date === date) || {}).glasses || 0;
+  const sc = schedule(), rit = myRituals(), { n } = dayOf(date);
   const slept = S.sleep.some(r => r.log_date === date);
   const ritDone = slug => S.rituals.some(r => r.log_date === date && r.ritual === slug);
-  const step = info.day >= 1 && !info.paused ? todaysStep(info.day) : null;
   const ritMin = slug => ((S.library || []).find(i => i.slug === slug) || {}).minutes;
+  const water = (S.water.find(r => r.log_date === date) || {}).glasses || 0;
+  const fill = str => String(str)
+    .replace("{am}", RITUAL_NAMES[rit.morning]).replace("{pm}", RITUAL_NAMES[rit.evening])
+    .replace("{wake}", nice(sc.wake)).replace("{bed}", nice(sc.bed)).replace("{winddown}", nice(sc.winddown))
+    .replace("{screensOff}", nice(sc.screensOff)).replace("{dinner}", nice(sc.dinner)).replace("{water}", sc.water);
+  const day = DAYS[n - 1];
+  const items = day.items.map((it, i) => {
+    const row = { sec: SECTION[it.s], k: `d${n}-${i + 1}`, t: fill(it.t), sub: fill(it.sub || "") };
+    const a = it.a || "";
+    if (a.startsWith("r:")) {
+      const slug = a === "r:am" ? rit.morning : a === "r:pm" ? rit.evening : a.slice(2);
+      Object.assign(row, { ritual: slug, auto: ritDone(slug), action: ["Start", "rituals", slug + ":play"] });
+      if (ritMin(slug)) row.sub += ` · ${ritMin(slug)} min`;
+    } else if (a.startsWith("l:")) row.action = ["Read", "learn", a.slice(2)];
+    else if (a.startsWith("tab:")) row.action = ["Open", a.slice(4)];
+    if (/glasses, last big one/.test(it.t)) { row.auto = water >= sc.water; row.sub = `${water} of ${sc.water} logged · ` + row.sub; if (!row.auto) row.action = ["Add", "track"]; }
+    return row;
+  });
+  // The three daily anchors
   return [
-    step && { sec: "Today's step", k: "step", t: step.text, sub: step.label },
     { sec: "Morning", k: "wake", t: `Wake up at ${nice(sc.wake)}`, sub: "Same time every day, weekends too" },
-    { sec: "Morning", k: "water-am", t: "Drink a full glass of water", sub: "Before coffee or tea" },
-    { sec: "Morning", k: "light", t: "10 minutes of daylight", sub: "Step outside or sit by a bright window" },
-    { sec: "Morning", k: "ritual-am", t: RITUAL_NAMES[rit.morning], sub: "Guided face ritual" + (ritMin(rit.morning) ? ` · ${ritMin(rit.morning)} min` : ""), auto: ritDone(rit.morning), ritual: rit.morning, action: ["Start", "rituals", rit.morning + ":play"] },
     { sec: "Morning", k: "log", t: "Log last night's sleep", sub: slept ? "Logged ✓" : "Takes 20 seconds", auto: slept, action: slept ? null : ["Log", "track"] },
-    { sec: "Daytime", k: "caffeine", t: "Last caffeine before noon", sub: "Coffee, tea, soda and energy drinks" },
-    { sec: "Daytime", k: "move", t: "Move for 20 minutes", sub: "A walk counts" },
-    { sec: "Evening", k: "water-goal", t: `Drink ${sc.water} glasses of water`, sub: `${water} of ${sc.water} logged · last big glass by 7pm`, auto: water >= sc.water, action: water >= sc.water ? null : ["Add", "track"] },
-    { sec: "Evening", k: "swap", t: "Coconut water or herbal tea instead of caffeine", sub: "Keeps you hydrated without the late buzz" },
-    { sec: "Evening", k: "dinner", t: `Finish dinner by ${nice(sc.dinner)}`, sub: "About 3 hours before bed" },
-    { sec: "Night", k: "screens", t: `Screens off at ${nice(sc.screensOff)}`, sub: "Dim the lights too" },
-    { sec: "Night", k: "ritual-pm", t: RITUAL_NAMES[rit.evening], sub: `Start at ${nice(sc.winddown)}` + (ritMin(rit.evening) ? ` · ${ritMin(rit.evening)} min` : ""), auto: ritDone(rit.evening), ritual: rit.evening, action: ["Start", "rituals", rit.evening + ":play"] },
-    { sec: "Night", k: "list", t: "Write tomorrow's top 3 tasks", sub: "And any worries, so your mind can let go" },
-    { sec: "Night", k: "lights", t: `Lights out at ${nice(sc.bed)}`, sub: "4 rounds of 4-7-8 breathing in bed" }
-  ].filter(Boolean);
+    ...items,
+    { sec: "Night", k: "lights", t: `Lights out at ${nice(sc.bed)}`, sub: "Same time every night" }
+  ].sort((a, b) => ["Morning", "Daytime", "Evening", "Night"].indexOf(a.sec) - ["Morning", "Daytime", "Evening", "Night"].indexOf(b.sec));
 }
 const isDone = (date, it) => it.auto || S.checks.some(c => c.log_date === date && c.item === it.k);
 const dayProgress = date => { const items = routineFor(date); return [items.filter(it => isDone(date, it)).length, items.length]; };
@@ -607,6 +733,8 @@ function renderToday() {
         <h3>${fmtDate(sel, { weekday: "long", month: "long", day: "numeric" })}</h3></div>
         <div class="ring" style="--p:${Math.round(done / total * 100)}"><b>${done}/${total}</b></div>
       </div>
+      ${!selInfo.paused ? (() => { const n = selInfo.day >= 1 ? roundDay(selInfo.day) : 1, d = DAYS[n - 1], extra = round() > 1 && n % 7 === 1 ? MAINTAIN[Math.floor((selInfo.day - 22) / 7) % MAINTAIN.length] : "";
+        return `<div class="day-focus"><p class="df-k">Day ${n} · Week ${Math.ceil(n / 7)}: ${["Reset your body clock", "Deeper, calmer sleep", "Skin and glow"][Math.ceil(n / 7) - 1]}</p><h4>${esc(d.t)}</h4><p>${esc(d.why)}</p>${extra ? `<p class="focus">Round focus: ${esc(extra)}</p>` : ""}</div>`; })() : ""}
       ${selInfo.paused ? `<p class="muted" style="margin:6px 0 4px">This is a day off. Nothing to tick — enjoy the rest.</p>` : future ? `<p class="muted" style="margin:6px 0 4px">Here's what's planned. You can tick these off on the day.</p>` : ""}
       ${sections.map(sec => {
         const list = items.filter(it => it.sec === sec.id);
@@ -945,11 +1073,11 @@ function renderPlan() {
   <div class="card" style="margin-top:16px">
     <div class="spread"><h3>Your 21-day reset</h3><span class="pill">Day ${rd} of 21${round() > 1 ? ` · Round ${round()}` : ""}</span></div>
     <div class="weeks" style="margin-top:10px">
-      <div class="week ${wk === 1 ? "now" : ""}"><b>Week 1 · Schedule</b>Same wake time daily, daylight in the morning, caffeine before noon, cool dark room.</div>
-      <div class="week ${wk === 2 ? "now" : ""}"><b>Week 2 · Wind-down</b>Dim lights, phone out of the bedroom, the 30-minute routine and 4-7-8 breathing.</div>
-      <div class="week ${wk === 3 ? "now" : ""}"><b>Week 3 · Skin</b>Morning and evening face rituals, hydration targets, silk pillowcase.</div>
+      <div class="week ${wk === 1 ? "now" : ""}"><b>Week 1 · Body clock</b>Fixed wake time, morning light, earlier caffeine, a cool dark room and your first wind-down.</div>
+      <div class="week ${wk === 2 ? "now" : ""}"><b>Week 2 · Deeper sleep</b>Phone-free bedroom, breathing, the best position for your face, evening food, body scan, worry time.</div>
+      <div class="week ${wk === 3 ? "now" : ""}"><b>Week 3 · Skin and glow</b>Hydration, face massage, sun care, cold, full gua sha, then locking the habits in.</div>
     </div>
-    <p style="margin-top:14px"><strong>Today:</strong> ${esc(todaysStep(day).text)}</p>
+    <p style="margin-top:14px"><strong>Today, day ${rd}:</strong> ${esc(DAYS[Math.max(1, rd) - 1].t)}. ${esc(DAYS[Math.max(1, rd) - 1].why)}</p>
   </div>`;
 
   $("planForm").onsubmit = async e => {
